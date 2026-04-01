@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./backend
+    container_name: serverguard-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data          # SQLite database persisted here
+    environment:
+      - SERVERGUARD_DB=/data/serverguard.db
+      - SERVERGUARD_SECRET=${SERVERGUARD_SECRET}
+      - SERVERGUARD_ADMIN_USER=${SERVERGUARD_ADMIN_USER:-admin}
+      - SERVERGUARD_ADMIN_PASS=${SERVERGUARD_ADMIN_PASS:-changeme}
+      - JWT_EXPIRE_MINUTES=${JWT_EXPIRE_MINUTES:-480}
+
+  frontend:
+    build: ./frontend
+    container_name: serverguard-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
