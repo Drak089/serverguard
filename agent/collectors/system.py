@@ -41,6 +41,7 @@ def get_disks() -> list:
                 "used": usage.used,
                 "free": usage.free,
                 "percent": usage.percent,
+                "readonly": "ro" in part.opts.split(","),
             })
         except PermissionError:
             continue

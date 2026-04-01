@@ -161,6 +161,8 @@ async def _check_servers() -> None:
 
             disks = _parse(latest.disks_json) or []
             for disk in disks:
+                if disk.get("readonly"):
+                    continue
                 pct = disk.get("percent", 0)
                 mp  = disk.get("mountpoint", "?")
                 key = f"disk_high:{mp}"
