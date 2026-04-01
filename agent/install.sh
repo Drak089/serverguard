@@ -71,6 +71,20 @@ SERVERGUARD_INTERVAL=$INTERVAL
 EOF
 chmod 600 "$INSTALL_DIR/.env"
 
+# --- Create dedicated service user ---
+if ! id -u serverguard >/dev/null 2>&1; then
+    log "Creating 'serverguard' system user..."
+    useradd --system --no-create-home --shell /usr/sbin/nologin serverguard
+fi
+
+# Add to docker group if it exists (needed to read Docker socket)
+if getent group docker >/dev/null 2>&1; then
+    log "Adding 'serverguard' user to 'docker' group..."
+    usermod -aG docker serverguard
+fi
+
+chown -R serverguard:serverguard "$INSTALL_DIR"
+
 # --- Systemd service ---
 log "Creating systemd service..."
 cat > "/etc/systemd/system/${SERVICE_NAME}.service" <<EOF
@@ -86,7 +100,7 @@ EnvironmentFile=$INSTALL_DIR/.env
 ExecStart=$INSTALL_DIR/venv/bin/python $INSTALL_DIR/agent.py
 Restart=always
 RestartSec=15
-User=nobody
+User=serverguard
 NoNewPrivileges=true
 
 [Install]
