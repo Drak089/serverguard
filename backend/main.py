@@ -11,10 +11,20 @@ from routers import agents, servers
 from routers import auth as auth_router
 
 
+def _migrate(conn):
+    """Add columns introduced after the initial schema without dropping data."""
+    cursor = conn.execute("PRAGMA table_info(metrics)")
+    existing = {row[1] for row in cursor.fetchall()}
+    if "audit_json" not in existing:
+        conn.execute("ALTER TABLE metrics ADD COLUMN audit_json TEXT")
+        conn.commit()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create all tables on startup
     Base.metadata.create_all(bind=engine)
+    with engine.connect() as conn:
+        _migrate(conn)
     yield
 
 

@@ -27,6 +27,7 @@ class AgentReport(BaseModel):
     system:     dict
     services:   dict
     docker:     dict
+    security:   dict = {}
 
 
 # ── Endpoint ──────────────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ def receive_report(
         services_json = json.dumps(svc.get("systemd_services")),
         ports_json    = json.dumps(svc.get("open_ports")),
         docker_json   = json.dumps(report.docker),
+        audit_json    = json.dumps(report.security),
     )
     db.add(metric)
     db.commit()

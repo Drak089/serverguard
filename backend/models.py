@@ -44,6 +44,9 @@ class Metric(Base):
     ports_json    = Column(Text)
     docker_json   = Column(Text)
 
+    # Security audit findings
+    audit_json    = Column(Text)
+
 
 class AgentToken(Base):
     """

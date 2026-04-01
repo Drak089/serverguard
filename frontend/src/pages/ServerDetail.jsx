@@ -31,6 +31,64 @@ function Section({ title, children }) {
   )
 }
 
+const SEVERITY_COLORS = {
+  critical: { dot: 'bg-red-500',    text: 'text-red-400'    },
+  warning:  { dot: 'bg-yellow-500', text: 'text-yellow-400' },
+  info:     { dot: 'bg-blue-500',   text: 'text-blue-400'   },
+}
+
+const STATUS_ICON = {
+  pass:    { icon: '✓', cls: 'text-green-400' },
+  fail:    { icon: '✗', cls: 'text-red-400'   },
+  warn:    { icon: '!', cls: 'text-yellow-400' },
+  unknown: { icon: '?', cls: 'text-gray-500'  },
+}
+
+function SecurityAudit({ audit }) {
+  if (!audit) return <p className="text-gray-600 text-sm">No audit data yet.</p>
+
+  const { findings = [], summary = {} } = audit
+
+  return (
+    <div className="space-y-1">
+      {/* Summary bar */}
+      <div className="flex gap-4 text-sm mb-3">
+        {summary.critical > 0 && (
+          <span className="text-red-400">{summary.critical} critical</span>
+        )}
+        {summary.warnings > 0 && (
+          <span className="text-yellow-400">{summary.warnings} warning(s)</span>
+        )}
+        {summary.critical === 0 && summary.warnings === 0 && (
+          <span className="text-green-400">All checks passed</span>
+        )}
+        <span className="text-gray-600">{summary.total} checks total</span>
+      </div>
+
+      {/* Findings list */}
+      <div className="divide-y divide-gray-800">
+        {findings.map((f) => {
+          const sc = SEVERITY_COLORS[f.severity] ?? SEVERITY_COLORS.info
+          const si = STATUS_ICON[f.status] ?? STATUS_ICON.unknown
+          return (
+            <div key={f.id} className="flex items-start gap-3 py-2.5">
+              {/* Status icon */}
+              <span className={`font-mono font-bold mt-0.5 w-4 shrink-0 ${si.cls}`}>{si.icon}</span>
+              {/* Severity dot */}
+              <span className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${sc.dot}`} />
+              <div className="min-w-0">
+                <p className="text-sm text-white leading-snug">{f.title}</p>
+                <p className="text-xs text-gray-500 mt-0.5">{f.detail}</p>
+              </div>
+              <span className={`ml-auto text-xs shrink-0 ${sc.text}`}>{f.severity}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export default function ServerDetail() {
   const { hostId } = useParams()
   const navigate   = useNavigate()
@@ -200,6 +258,11 @@ export default function ServerDetail() {
             </div>
           </Section>
         )}
+
+        {/* Security Audit */}
+        <Section title="Security Audit">
+          <SecurityAudit audit={m.audit} />
+        </Section>
 
       </main>
     </div>

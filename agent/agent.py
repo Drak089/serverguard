@@ -16,7 +16,7 @@ import time
 
 import requests
 
-from collectors import system, services, docker
+from collectors import system, services, docker, security
 
 logging.basicConfig(
     level=logging.INFO,
@@ -49,6 +49,7 @@ def build_payload() -> dict:
         "system": system.collect(),
         "services": services.collect(),
         "docker": docker.collect(),
+        "security": security.collect(),
     }
 
 

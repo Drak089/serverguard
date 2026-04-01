@@ -102,6 +102,7 @@ def get_server(host_id: str, db: Session = Depends(get_db)):
             "services": _parse(latest.services_json) if latest else None,
             "ports":    _parse(latest.ports_json)   if latest else None,
             "docker":   _parse(latest.docker_json)  if latest else None,
+            "audit":    _parse(latest.audit_json)   if latest else None,
         } if latest else None,
     }
 
