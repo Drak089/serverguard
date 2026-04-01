@@ -6,17 +6,22 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import asyncio
+
+from sqlalchemy import text
+
+from alerting import alert_loop
 from database import Base, engine
-from routers import agents, servers
+from routers import agents, servers, alerts as alerts_router
 from routers import auth as auth_router
 
 
 def _migrate(conn):
     """Add columns introduced after the initial schema without dropping data."""
-    cursor = conn.execute("PRAGMA table_info(metrics)")
+    cursor = conn.execute(text("PRAGMA table_info(metrics)"))
     existing = {row[1] for row in cursor.fetchall()}
     if "audit_json" not in existing:
-        conn.execute("ALTER TABLE metrics ADD COLUMN audit_json TEXT")
+        conn.execute(text("ALTER TABLE metrics ADD COLUMN audit_json TEXT"))
         conn.commit()
 
 
@@ -25,7 +30,9 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     with engine.connect() as conn:
         _migrate(conn)
+    task = asyncio.create_task(alert_loop())
     yield
+    task.cancel()
 
 
 app = FastAPI(
@@ -45,6 +52,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(agents.router)
 app.include_router(servers.router)
+app.include_router(alerts_router.router)
 
 
 @app.get("/health")

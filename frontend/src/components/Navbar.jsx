@@ -1,7 +1,23 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { api } from '../api'
 
 export default function Navbar() {
   const navigate = useNavigate()
+  const [recentAlerts, setRecentAlerts] = useState(0)
+
+  useEffect(() => {
+    async function loadAlerts() {
+      try {
+        const alerts = await api.getAlerts(50)
+        const since = Date.now() / 1000 - 86400 // last 24h
+        setRecentAlerts(alerts.filter(a => a.timestamp > since && a.alert_type !== 'test').length)
+      } catch {}
+    }
+    loadAlerts()
+    const id = setInterval(loadAlerts, 60000)
+    return () => clearInterval(id)
+  }, [])
 
   function logout() {
     localStorage.removeItem('sg_token')
@@ -19,9 +35,31 @@ export default function Navbar() {
         </svg>
         <span className="font-semibold text-white">ServerGuard</span>
       </button>
-      <button onClick={logout} className="text-sm text-gray-400 hover:text-white transition-colors">
-        Sign out
-      </button>
+
+      <div className="flex items-center gap-4">
+        <button
+          onClick={() => navigate('/alerts')}
+          className="relative text-gray-400 hover:text-white transition-colors"
+          title="Alerts"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002
+                 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388
+                 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3
+                 0 11-6 0v-1m6 0H9" />
+          </svg>
+          {recentAlerts > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center leading-none">
+              {recentAlerts > 9 ? '9+' : recentAlerts}
+            </span>
+          )}
+        </button>
+
+        <button onClick={logout} className="text-sm text-gray-400 hover:text-white transition-colors">
+          Sign out
+        </button>
+      </div>
     </nav>
   )
 }

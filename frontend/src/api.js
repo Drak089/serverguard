@@ -43,4 +43,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ label }),
     }),
+
+  getAlerts:      (limit = 100) => request(`/alerts?limit=${limit}`),
+  getAlertConfig: ()            => request('/alerts/config'),
+  sendTestAlert:  ()            => request('/alerts/test', { method: 'POST' }),
 }

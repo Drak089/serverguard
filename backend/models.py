@@ -48,6 +48,19 @@ class Metric(Base):
     audit_json    = Column(Text)
 
 
+class Alert(Base):
+    """Alert history — one row per fired alert."""
+    __tablename__ = "alerts"
+
+    id         = Column(Integer, primary_key=True, autoincrement=True)
+    host_id    = Column(String(16), index=True)
+    hostname   = Column(String(255))
+    timestamp  = Column(Float, nullable=False, index=True)
+    alert_type = Column(String(64))
+    message    = Column(Text)
+    sent       = Column(Boolean, default=False)
+
+
 class AgentToken(Base):
     """
     Tokens used by agents to authenticate against the backend.
