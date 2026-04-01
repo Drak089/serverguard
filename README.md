@@ -1,6 +1,6 @@
 # ServerGuard
 
-Self-hosted server monitoring and security auditing dashboard for homelabs, NAS devices, and small servers.
+Self-hosted server monitoring, security auditing, and service dashboard for homelabs, NAS devices, and small servers.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
@@ -10,23 +10,36 @@ Self-hosted server monitoring and security auditing dashboard for homelabs, NAS 
 
 ## What it does
 
-ServerGuard consists of a lightweight agent that runs on each server and a central dashboard you deploy once via Docker Compose.
+ServerGuard consists of a lightweight agent that runs on each server and a central dashboard deployed via Docker Compose.
 
 **Monitoring**
 - CPU, memory, disk usage with live progress bars
 - Historical CPU & memory charts (last 60 minutes)
-- Network stats, uptime
+- Network stats, uptime, core count
 - Open ports with process names
 - Docker container status (running / stopped)
 - Systemd service overview
+- Auto-refresh every 15 seconds
 
 **Security Audit** — runs automatically on every agent report
 - SSH config: PermitRootLogin, password authentication, default port
 - Firewall status (ufw / firewalld / iptables)
 - Users with UID 0 (besides root)
 - Sudoers NOPASSWD entries
-- Failed SSH login attempts (last 24h)
-- Automatic security update configuration
+- Failed SSH login attempts (last 24h via journalctl or auth.log)
+- Automatic security update configuration (unattended-upgrades / dnf-automatic)
+
+**Alerting**
+- Telegram notifications for: server offline / recovered, CPU/RAM/disk over threshold
+- Per-server, per-type cooldown (no spam — configurable, default 60 min)
+- Read-only partitions excluded from disk alerts
+- Alert history in the dashboard
+
+**Services**
+- Auto-discover services from running Docker containers (reads port mappings)
+- Icon and color mapping for 20+ common homelab apps
+- Add, edit, and remove bookmarks manually
+- Quick-open links to each service
 
 ---
 
@@ -101,6 +114,12 @@ sudo journalctl -u serverguard-agent -f
 | `SERVERGUARD_ADMIN_USER` | `admin` | Dashboard login username |
 | `SERVERGUARD_ADMIN_PASS` | `changeme` | Dashboard login password — **change this** |
 | `JWT_EXPIRE_MINUTES` | `480` | Session duration (8h default) |
+| `TELEGRAM_BOT_TOKEN` | — | Telegram bot token from @BotFather |
+| `TELEGRAM_CHAT_ID` | — | Your Telegram chat ID |
+| `ALERT_CPU_THRESHOLD` | `90` | CPU % threshold for alerts |
+| `ALERT_MEM_THRESHOLD` | `90` | Memory % threshold for alerts |
+| `ALERT_DISK_THRESHOLD` | `90` | Disk % threshold for alerts (read-only partitions excluded) |
+| `ALERT_COOLDOWN_MINUTES` | `60` | Minutes between repeated alerts for the same issue |
 
 ### Agent (install flags)
 
@@ -109,6 +128,13 @@ sudo journalctl -u serverguard-agent -f
 | `--backend` | `SERVERGUARD_BACKEND` | `http://localhost:8000` | Backend URL |
 | `--token` | `SERVERGUARD_TOKEN` | — | Agent token from dashboard |
 | `--interval` | `SERVERGUARD_INTERVAL` | `30` | Seconds between reports |
+
+### Telegram setup
+
+1. Create a bot via [@BotFather](https://t.me/BotFather) → `/newbot`
+2. Get your chat ID: send a message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates`
+3. Add both values to `.env` and restart: `docker compose up -d backend`
+4. Test via the **Alerts** page → **Send test message**
 
 ---
 
@@ -127,7 +153,7 @@ sudo journalctl -u serverguard-agent -f
 | Layer | Technology |
 |---|---|
 | Agent | Python 3.11+, psutil, requests |
-| Backend | FastAPI, SQLAlchemy, SQLite, python-jose |
+| Backend | FastAPI, SQLAlchemy, SQLite, python-jose, httpx |
 | Frontend | React 18, Vite, Tailwind CSS, Recharts |
 | Deployment | Docker Compose, Nginx |
 
@@ -144,10 +170,10 @@ sudo journalctl -u serverguard-agent -f
 
 ## Roadmap
 
-- [ ] Alerting via Telegram / Discord / Email
 - [ ] Multi-user support
 - [ ] CVE scanning (cross-reference installed packages)
 - [ ] Prometheus metrics export
+- [ ] Discord / Email alerting
 - [ ] Mobile-friendly layout improvements
 
 ---

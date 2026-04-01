@@ -128,6 +128,19 @@ def get_history(host_id: str, minutes: int = 60, db: Session = Depends(get_db)):
     ]
 
 
+# ── Delete server ─────────────────────────────────────────────────────────────
+
+@router.delete("/{host_id}", status_code=204)
+def delete_server(host_id: str, db: Session = Depends(get_db)):
+    server = db.query(Server).filter(Server.host_id == host_id).first()
+    if not server:
+        raise HTTPException(status_code=404, detail="Server not found")
+    # Delete metrics history and the server record
+    db.query(Metric).filter(Metric.host_id == host_id).delete()
+    db.delete(server)
+    db.commit()
+
+
 # ── Token management ──────────────────────────────────────────────────────────
 
 class TokenCreate(BaseModel):

@@ -33,7 +33,8 @@ export const api = {
 
   getServers: () => request('/servers'),
 
-  getServer: (hostId) => request(`/servers/${hostId}`),
+  getServer:    (hostId) => request(`/servers/${hostId}`),
+  deleteServer: (hostId) => request(`/servers/${hostId}`, { method: 'DELETE' }),
 
   getHistory: (hostId, minutes = 60) =>
     request(`/servers/${hostId}/history?minutes=${minutes}`),

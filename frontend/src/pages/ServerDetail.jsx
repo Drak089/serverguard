@@ -92,6 +92,12 @@ function SecurityAudit({ audit }) {
 export default function ServerDetail() {
   const { hostId } = useParams()
   const navigate   = useNavigate()
+
+  async function handleDelete() {
+    if (!confirm(`Remove this server and all its data?`)) return
+    await api.deleteServer(hostId)
+    navigate('/')
+  }
   const [server, setServer]   = useState(null)
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
@@ -135,6 +141,12 @@ export default function ServerDetail() {
         <div className="flex items-center gap-4">
           <button onClick={() => navigate('/')} className="text-gray-500 hover:text-white transition-colors">
             ← Back
+          </button>
+          <button
+            onClick={handleDelete}
+            className="ml-auto text-xs text-gray-600 hover:text-red-400 transition-colors px-2 py-1 rounded border border-transparent hover:border-red-400/30"
+          >
+            Remove server
           </button>
           <div className="flex-1">
             <div className="flex items-center gap-3">

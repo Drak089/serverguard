@@ -5,12 +5,12 @@ import Navbar from '../components/Navbar'
 import StatusBadge from '../components/StatusBadge'
 import MetricBar from '../components/MetricBar'
 
-function ServerCard({ server, onClick }) {
+function ServerCard({ server, onClick, onDelete }) {
   return (
     <div
       onClick={onClick}
       className="bg-gray-900 border border-gray-800 hover:border-brand-500/50
-                 rounded-xl p-5 cursor-pointer transition-colors group">
+                 rounded-xl p-5 cursor-pointer transition-colors group relative">
       <div className="flex items-start justify-between mb-4">
         <div>
           <h3 className="font-semibold text-white group-hover:text-brand-400 transition-colors">
@@ -18,7 +18,17 @@ function ServerCard({ server, onClick }) {
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">{server.os} · {server.arch}</p>
         </div>
-        <StatusBadge status={server.status} />
+        <div className="flex items-center gap-2">
+          <StatusBadge status={server.status} />
+          <button
+            onClick={e => { e.stopPropagation(); onDelete(server) }}
+            className="opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-400
+                       transition-all text-xs p-1 rounded"
+            title="Remove server"
+          >
+            ✕
+          </button>
+        </div>
       </div>
       <div className="space-y-3">
         <MetricBar label="CPU" value={server.cpu_percent} />
@@ -43,6 +53,12 @@ export default function Dashboard() {
     } finally {
       setLoading(false)
     }
+  }
+
+  async function handleDelete(server) {
+    if (!confirm(`Remove "${server.hostname}" and all its data?`)) return
+    await api.deleteServer(server.host_id)
+    load()
   }
 
   useEffect(() => {
@@ -82,6 +98,7 @@ export default function Dashboard() {
                 key={s.host_id}
                 server={s}
                 onClick={() => navigate(`/servers/${s.host_id}`)}
+                onDelete={handleDelete}
               />
             ))}
           </div>
