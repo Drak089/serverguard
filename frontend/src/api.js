@@ -47,4 +47,10 @@ export const api = {
   getAlerts:      (limit = 100) => request(`/alerts?limit=${limit}`),
   getAlertConfig: ()            => request('/alerts/config'),
   sendTestAlert:  ()            => request('/alerts/test', { method: 'POST' }),
+
+  getServices:     ()       => request('/services'),
+  discoverServices:()       => request('/services/discover'),
+  createService:   (data)   => request('/services', { method: 'POST', body: JSON.stringify(data) }),
+  updateService:   (id, data) => request(`/services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteService:   (id)     => request(`/services/${id}`, { method: 'DELETE' }),
 }

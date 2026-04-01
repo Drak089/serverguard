@@ -38,6 +38,13 @@ export default function Navbar() {
 
       <div className="flex items-center gap-4">
         <button
+          onClick={() => navigate('/services')}
+          className="text-sm text-gray-400 hover:text-white transition-colors"
+        >
+          Services
+        </button>
+
+        <button
           onClick={() => navigate('/alerts')}
           className="relative text-gray-400 hover:text-white transition-colors"
           title="Alerts"

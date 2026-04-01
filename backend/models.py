@@ -48,6 +48,23 @@ class Metric(Base):
     audit_json    = Column(Text)
 
 
+class Service(Base):
+    """User-managed service bookmarks, optionally auto-discovered from Docker."""
+    __tablename__ = "services"
+
+    id          = Column(Integer, primary_key=True, autoincrement=True)
+    name        = Column(String(255), nullable=False)
+    url         = Column(String(500), nullable=False)
+    description = Column(String(500), default="")
+    icon        = Column(String(50), default="default")
+    color       = Column(String(20), default="#0ea5e9")
+    host_id     = Column(String(16), default="")
+    container   = Column(String(255), default="")
+    visible     = Column(Boolean, default=True)
+    sort_order  = Column(Integer, default=0)
+    created_at  = Column(Float, default=lambda: time.time())
+
+
 class Alert(Base):
     """Alert history — one row per fired alert."""
     __tablename__ = "alerts"

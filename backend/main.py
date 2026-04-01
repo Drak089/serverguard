@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from alerting import alert_loop
 from database import Base, engine
-from routers import agents, servers, alerts as alerts_router
+from routers import agents, servers, alerts as alerts_router, services as services_router
 from routers import auth as auth_router
 
 
@@ -53,6 +53,7 @@ app.include_router(auth_router.router)
 app.include_router(agents.router)
 app.include_router(servers.router)
 app.include_router(alerts_router.router)
+app.include_router(services_router.router)
 
 
 @app.get("/health")
