@@ -5,3 +5,14 @@
 body {
   @apply bg-gray-950 text-gray-100 min-h-screen;
 }
+
+/* Light mode: invert the whole UI, then re-invert media so images stay correct */
+body.sg-light {
+  filter: invert(1) hue-rotate(180deg);
+}
+body.sg-light img,
+body.sg-light video,
+body.sg-light canvas,
+body.sg-light svg image {
+  filter: invert(1) hue-rotate(180deg);
+}

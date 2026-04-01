@@ -1,3 +1,6 @@
+// Apply saved theme before first render to avoid flash
+if (localStorage.getItem('sg_theme') === 'light') document.body.classList.add('sg-light')
+
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

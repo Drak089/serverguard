@@ -16,7 +16,7 @@ export default function Login() {
     try {
       const data = await api.login(username, password)
       localStorage.setItem('sg_token', data.access_token)
-      navigate('/')
+      navigate(localStorage.getItem('sg_default_page') || '/')
     } catch {
       setError('Invalid credentials')
     } finally {
