@@ -39,22 +39,29 @@ done
 
 # --- Dependencies ---
 log "Checking dependencies..."
-command -v python3 >/dev/null 2>&1 || error "python3 not found. Install it first."
-command -v pip3    >/dev/null 2>&1 || { warn "pip3 not found, installing..."; apt-get install -y python3-pip 2>/dev/null || yum install -y python3-pip 2>/dev/null; }
+command -v python3 >/dev/null 2>&1 || error "python3 not found. Install it first: apt install python3 python3-venv"
+
+# Ensure venv module is available (may be a separate package on Debian/Ubuntu)
+python3 -m venv --help >/dev/null 2>&1 || {
+    warn "python3-venv not found, installing..."
+    apt-get install -y python3-venv 2>/dev/null || yum install -y python3-venv 2>/dev/null || true
+}
 
 # --- Install files ---
 log "Installing agent to $INSTALL_DIR..."
 mkdir -p "$INSTALL_DIR/collectors"
 
-# Download agent files (or copy if running locally)
+# Copy agent files (must run from agent directory)
 if [[ -f "./agent.py" ]]; then
     cp -r ./* "$INSTALL_DIR/"
 else
     error "Agent files not found. Please run this script from the agent directory."
 fi
 
-cd "$INSTALL_DIR"
-pip3 install -q -r requirements.txt
+# Create venv and install dependencies inside it (avoids PEP 668 restriction)
+log "Creating Python virtual environment..."
+python3 -m venv "$INSTALL_DIR/venv"
+"$INSTALL_DIR/venv/bin/pip" install -q -r "$INSTALL_DIR/requirements.txt"
 
 # --- Write config ---
 cat > "$INSTALL_DIR/.env" <<EOF
@@ -76,7 +83,7 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=$INSTALL_DIR
 EnvironmentFile=$INSTALL_DIR/.env
-ExecStart=python3 $INSTALL_DIR/agent.py
+ExecStart=$INSTALL_DIR/venv/bin/python $INSTALL_DIR/agent.py
 Restart=always
 RestartSec=15
 User=nobody
